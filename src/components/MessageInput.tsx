@@ -18,6 +18,8 @@ interface LocalMessageInputProps extends Omit<MessageInputProps, 'sendMessage'> 
     editingMessage?: Message | null;
     onSaveEdit?: () => void;
     onCancelEdit?: () => void;
+    droppedImage?: File | null;
+    onDroppedImageHandled?: () => void;
 }
 
 export function MessageInput({
@@ -32,7 +34,9 @@ export function MessageInput({
     onSaveEdit,
     onCancelEdit,
     replyingToMessage,
-    onCancelReply
+    onCancelReply,
+    droppedImage,
+    onDroppedImageHandled
 }: LocalMessageInputProps) {
     // Hooks must be called before any conditional returns
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -123,21 +127,69 @@ export function MessageInput({
         setShowEmojiPicker(false);
     };
 
+    const selectImageFile = React.useCallback((file: File) => {
+        if (!file.type.startsWith('image/')) {
+            toast.error('Please select an image file');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            toast.error('Image must be less than 10MB');
+            return;
+        }
+
+        if (imagePreview) {
+            revokeImagePreview(imagePreview);
+        }
+
+        setSelectedImage(file);
+        setImagePreview(createImagePreview(file));
+        clearError();
+
+        setTimeout(() => {
+            inputRef.current?.focus();
+        }, 10);
+    }, [imagePreview, clearError]);
+
+    // Handle image dropped onto the chat window
+    useEffect(() => {
+        if (!droppedImage) return;
+        if (!uploading && !editingMessage) {
+            selectImageFile(droppedImage);
+        }
+        onDroppedImageHandled?.();
+    }, [droppedImage, uploading, editingMessage, selectImageFile, onDroppedImageHandled]);
+
     const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            // Clear previous image
-            if (imagePreview) {
-                revokeImagePreview(imagePreview);
-            }
-
-            setSelectedImage(file);
-            setImagePreview(createImagePreview(file));
-            clearError();
+            selectImageFile(file);
         }
         // Reset file input
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
+        }
+    };
+
+    const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+        if (uploading || editingMessage) return;
+
+        const items = e.clipboardData?.items;
+        if (!items) return;
+
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) {
+                    e.preventDefault();
+                    const ext = file.type.split('/')[1] || 'png';
+                    const namedFile = file.name && file.name !== 'image.png'
+                        ? file
+                        : new File([file], `pasted-image-${Date.now()}.${ext}`, { type: file.type });
+                    selectImageFile(namedFile);
+                    break;
+                }
+            }
         }
     };
 
@@ -379,6 +431,7 @@ export function MessageInput({
                     ref={inputRef}
                     value={input}
                     onChange={handleInputChange}
+                    onPaste={handlePaste}
                     placeholder={editingMessage ? "Edit your message..." : selectedImage ? "Add a caption..." : "Type a message..."}
                     onKeyDown={handleKeyDown}
                     rows={1}

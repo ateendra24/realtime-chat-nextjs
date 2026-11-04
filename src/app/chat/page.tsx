@@ -18,9 +18,14 @@ import { useChatLogic } from "@/hooks/useChatLogic";
 import { Toaster } from "@/components/ui/sonner";
 import type { Message } from "@/types/global";
 import { siteConfig } from "@/config/siteConfig";
+import { Image as ImageIcon } from "lucide-react";
+import { toast } from "sonner";
 
 export default function ChatPage() {
     const [totalUnreadCount, setTotalUnreadCount] = React.useState(0);
+    const [isDraggingOver, setIsDraggingOver] = React.useState(false);
+    const [droppedImage, setDroppedImage] = React.useState<File | null>(null);
+    const dragCounterRef = React.useRef(0);
 
     const {
         // State
@@ -90,6 +95,57 @@ export default function ChatPage() {
         addImageMessage(imageMessage);
     };
 
+    const canDropImage = Boolean(selectedChat && !isChatBlocked && !editingMessage);
+
+    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+        if (!canDropImage) return;
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        dragCounterRef.current += 1;
+        setIsDraggingOver(true);
+    };
+
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+        if (!canDropImage) return;
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+    };
+
+    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+        if (!canDropImage) return;
+        e.preventDefault();
+        dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+        if (dragCounterRef.current === 0) {
+            setIsDraggingOver(false);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        if (!canDropImage) return;
+        e.preventDefault();
+        dragCounterRef.current = 0;
+        setIsDraggingOver(false);
+
+        const file = e.dataTransfer.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            toast.error('Please drop an image file');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            toast.error('Image must be less than 10MB');
+            return;
+        }
+
+        setDroppedImage(file);
+    };
+
+    const handleDroppedImageHandled = React.useCallback(() => {
+        setDroppedImage(null);
+    }, []);
+
     // Update document title with unread count
     useEffect(() => {
         if (totalUnreadCount > 0) {
@@ -141,7 +197,28 @@ export default function ChatPage() {
                     </SidebarFooter>
                 </Sidebar>
 
-                <SidebarInset className="flex-1 bg-transparent! relative md:my-2 md:mr-2 md:border rounded-3xl">
+                <SidebarInset
+                    className="flex-1 bg-transparent! relative md:my-2 md:mr-2 md:border rounded-3xl overflow-hidden"
+                    onDragEnter={handleDragEnter}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                >
+                    {isDraggingOver && canDropImage && (
+                        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm md:rounded-3xl p-6 pointer-events-none animate-in fade-in duration-150">
+                            <div className="flex flex-col items-center justify-center gap-3 w-full h-full border-2 border-dashed border-primary/60 bg-primary/5 rounded-2xl p-8 text-center">
+                                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <ImageIcon className="w-7 h-7" />
+                                </div>
+                                <div>
+                                    <p className="text-base font-semibold text-foreground">Drop image to send</p>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Supports PNG, JPG, GIF, WebP up to 10MB
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     <ChatHeader
                         selectedChat={selectedChat}
                         onLeaveGroup={handleLeaveGroup}
@@ -197,6 +274,8 @@ export default function ChatPage() {
                             onTyping={handleTyping}
                             replyingToMessage={replyingToMessage}
                             onCancelReply={cancelReply}
+                            droppedImage={droppedImage}
+                            onDroppedImageHandled={handleDroppedImageHandled}
                         />
                     )}
                 </SidebarInset>
