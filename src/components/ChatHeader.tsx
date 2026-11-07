@@ -7,7 +7,7 @@ import { GroupInfoSheet } from "@/components/GroupInfoSheet";
 import { DirectChatInfoSheet } from "@/components/DirectChatInfoSheet";
 import { SearchMessages } from './SearchMessages';
 import { AnimatePresence } from "framer-motion";
-import type { ChatHeaderProps } from '@/types/global';
+import type { Chat, ChatHeaderProps } from '@/types/global';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface LocalChatHeaderProps extends ChatHeaderProps {
@@ -23,6 +23,7 @@ interface LocalChatHeaderProps extends ChatHeaderProps {
     blockedUsers?: Set<string>;
     onBlockUser?: (userId: string) => void;
     onUnblockUser?: (userId: string) => void;
+    onSelectChat?: (chat: Chat) => void;
 }
 
 export function ChatHeader({
@@ -39,6 +40,7 @@ export function ChatHeader({
     blockedUsers,
     onBlockUser,
     onUnblockUser,
+    onSelectChat,
 }: LocalChatHeaderProps) {
     const [isGroupInfoOpen, setIsGroupInfoOpen] = useState(false);
     const [isDirectInfoOpen, setIsDirectInfoOpen] = useState(false);
@@ -159,6 +161,7 @@ export function ChatHeader({
                     onOpenChange={setIsDirectInfoOpen}
                     selectedChat={selectedChat}
                     isBlocked={!!(selectedChat.otherUserId && blockedUsers?.has(selectedChat.otherUserId))}
+                    onSelectChat={onSelectChat}
                     onToggleBlock={() => {
                         const otherUserId = selectedChat.otherUserId;
                         if (otherUserId) {

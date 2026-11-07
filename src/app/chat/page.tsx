@@ -233,6 +233,7 @@ export default function ChatPage() {
                         blockedUsers={blockedUsers}
                         onBlockUser={blockUser}
                         onUnblockUser={unblockUser}
+                        onSelectChat={handleChatSelect}
                     />
 
                     <Messages
