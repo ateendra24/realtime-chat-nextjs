@@ -69,6 +69,7 @@ interface MutualGroupItem {
 }
 
 interface DirectChatDetails {
+    chatCreatedAt?: string;
     sharedMedia: SharedMediaItem[];
     sharedLinks: SharedLinkItem[];
     mutualGroups: MutualGroupItem[];
@@ -193,6 +194,7 @@ export function DirectChatInfoSheet({
     const mediaList = details?.sharedMedia ?? [];
     const linksList = details?.sharedLinks ?? [];
     const groupsList = details?.mutualGroups ?? [];
+    const chattingSince = details?.chatCreatedAt || selectedChat.createdAt;
 
     return (
         <>
@@ -253,7 +255,11 @@ export function DirectChatInfoSheet({
                                     Chatting since
                                 </span>
                                 <span className="text-xs font-medium">
-                                    {moment(selectedChat.createdAt).format('MMM D, YYYY')}
+                                    {chattingSince
+                                        ? moment(chattingSince).format('MMM D, YYYY')
+                                        : loading
+                                            ? 'Loading...'
+                                            : '—'}
                                 </span>
                             </div>
                         </div>
@@ -264,11 +270,10 @@ export function DirectChatInfoSheet({
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('media')}
-                                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                                        activeTab === 'media'
+                                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'media'
                                             ? 'bg-background text-foreground shadow-xs'
                                             : 'text-muted-foreground hover:text-foreground'
-                                    }`}
+                                        }`}
                                 >
                                     <ImageIcon className="h-3.5 w-3.5 shrink-0" />
                                     <span>Media</span>
@@ -280,11 +285,10 @@ export function DirectChatInfoSheet({
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('links')}
-                                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                                        activeTab === 'links'
+                                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'links'
                                             ? 'bg-background text-foreground shadow-xs'
                                             : 'text-muted-foreground hover:text-foreground'
-                                    }`}
+                                        }`}
                                 >
                                     <Link2 className="h-3.5 w-3.5 shrink-0" />
                                     <span>Links</span>
@@ -296,11 +300,10 @@ export function DirectChatInfoSheet({
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('groups')}
-                                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                                        activeTab === 'groups'
+                                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${activeTab === 'groups'
                                             ? 'bg-background text-foreground shadow-xs'
                                             : 'text-muted-foreground hover:text-foreground'
-                                    }`}
+                                        }`}
                                 >
                                     <Users className="h-3.5 w-3.5 shrink-0" />
                                     <span>Groups</span>

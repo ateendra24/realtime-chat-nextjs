@@ -23,7 +23,7 @@ export async function GET(
         const [chatRecord, currentParticipant] = await Promise.all([
             db.query.chats.findFirst({
                 where: eq(chats.id, chatId),
-                columns: { id: true, type: true },
+                columns: { id: true, type: true, createdAt: true },
             }),
             db.query.chatParticipants.findFirst({
                 where: and(
@@ -177,6 +177,7 @@ export async function GET(
         }
 
         return NextResponse.json({
+            chatCreatedAt: chatRecord.createdAt,
             sharedMedia: mediaRows,
             sharedLinks,
             mutualGroups: mutualGroupRows,
