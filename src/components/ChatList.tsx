@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquare, Users, Search, X, UserPlus, Sun, Moon, Plus, Ban, ShieldCheck, ChevronDown, Pin, PinOff } from "lucide-react";
+import { MessageSquare, Users, Search, X, UserPlus, Sun, Moon, Plus, Ban, ShieldCheck, ChevronDown, Pin, PinOff, Star } from "lucide-react";
 import { useRealtime } from "@/hooks/useRealtime";
 import { Input } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
@@ -22,7 +22,7 @@ import NumberFlow from "@number-flow/react";
 export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedChatId, refreshTrigger, onTotalUnreadChange, blockedUsers, onBlockUser, onUnblockUser, onCloseChat }: ChatListProps & { onTotalUnreadChange?: (count: number) => void }) {
   const [chats, setChats] = useState<Chat[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'direct' | 'group' | 'unread'>('all');
+  const [filter, setFilter] = useState<'all' | 'direct' | 'group' | 'unread' | 'favourite'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const { client: realtimeClient } = useRealtime();
   const { setTheme, theme } = useTheme();
@@ -55,6 +55,27 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
         next = [...prev, chatId];
       }
       try { localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(next)); } catch { /* noop */ }
+      return next;
+    });
+  }, []);
+
+  // ----- Favourite chats (local) -----
+  const FAV_STORAGE_KEY = 'chatflow_favourite_chats';
+  const [favouriteChatIds, setFavouriteChatIds] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem(FAV_STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFavourite = useCallback((chatId: string) => {
+    setFavouriteChatIds(prev => {
+      const next = prev.includes(chatId)
+        ? prev.filter(id => id !== chatId)
+        : [...prev, chatId];
+      try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(next)); } catch { /* noop */ }
       return next;
     });
   }, []);
@@ -352,11 +373,14 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
   // Memoize filtered and sorted chats to prevent unnecessary recalculations
   const filteredAndSortedChats = useMemo(() => {
     const filtered = chats.filter(chat => {
-      // First filter by type
-      if (filter === 'unread') {
-        return (chat.unreadCount || 0) > 0;
+      // First filter by type/category
+      if (filter === 'unread' && (chat.unreadCount || 0) === 0) {
+        return false;
       }
-      if (filter !== 'all' && chat.type !== filter) {
+      if (filter === 'favourite' && !favouriteChatIds.includes(chat.id)) {
+        return false;
+      }
+      if (filter !== 'all' && filter !== 'unread' && filter !== 'favourite' && chat.type !== filter) {
         return false;
       }
 
@@ -391,7 +415,7 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
       return bTime - aTime;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chats, filter, debouncedSearchQuery, pinnedChatIds]);
+  }, [chats, filter, debouncedSearchQuery, pinnedChatIds, favouriteChatIds]);
 
   return (
     <div className="flex flex-col h-full">
@@ -456,12 +480,12 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
       </div>
 
       {/* {filter} */}
-      <div className="flex space-x-2 rounded-full mx-4 p-1">
+      <div className="flex space-x-2 rounded-full mx-4 p-1 overflow-x-auto no-scrollbar">
         <Button
           variant={filter === 'all' ? 'default' : 'outline'}
           size="sm"
           onClick={() => setFilter('all')}
-          className="rounded-full text-[12px] px-4! h-7! cursor-pointer"
+          className="rounded-full text-[12px] px-4! h-7! cursor-pointer shrink-0"
         >
           All
         </Button>
@@ -469,15 +493,23 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
           variant={filter === 'unread' ? 'default' : 'outline'}
           size="sm"
           onClick={() => setFilter('unread')}
-          className="rounded-full text-[12px] px-4! h-7! cursor-pointer"
+          className="rounded-full text-[12px] px-4! h-7! cursor-pointer shrink-0"
         >
           Unread
+        </Button>
+        <Button
+          variant={filter === 'favourite' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setFilter('favourite')}
+          className="rounded-full text-[12px] px-4! h-7! cursor-pointer shrink-0"
+        >
+          Favourites
         </Button>
         <Button
           variant={filter === 'direct' ? 'default' : 'outline'}
           size="sm"
           onClick={() => setFilter('direct')}
-          className="rounded-full text-[12px] px-4! h-7! cursor-pointer"
+          className="rounded-full text-[12px] px-4! h-7! cursor-pointer shrink-0"
         >
           {/* <MessageSquare className="h-3 w-3 mr-1" /> */}
           Direct
@@ -486,7 +518,7 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
           variant={filter === 'group' ? 'default' : 'outline'}
           size="sm"
           onClick={() => setFilter('group')}
-          className="rounded-full text-[12px] px-4! h-7! cursor-pointer"
+          className="rounded-full text-[12px] px-4! h-7! cursor-pointer shrink-0"
         >
           {/* <Users className="h-3 w-3 mr-1" /> */}
           Groups
@@ -514,6 +546,8 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
                   <Search className="h-8 w-8 mx-auto mb-2" />
                 ) : filter === 'group' ? (
                   <Users className="h-8 w-8 mx-auto mb-2" />
+                ) : filter === 'favourite' ? (
+                  <Star className="h-8 w-8 mx-auto mb-2" />
                 ) : (
                   <MessageSquare className="h-8 w-8 mx-auto mb-2" />
                 )}
@@ -521,7 +555,11 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
               <p>
                 {debouncedSearchQuery.trim()
                   ? `No chats found for "${debouncedSearchQuery}"`
-                  : `No ${filter === 'all' ? 'chats' : filter === 'group' ? 'groups' : 'direct chats'} yet`
+                  : filter === 'favourite'
+                    ? 'No favourite chats yet'
+                    : filter === 'unread'
+                      ? 'No unread chats'
+                      : `No ${filter === 'all' ? 'chats' : filter === 'group' ? 'groups' : 'direct chats'} yet`
                 }
               </p>
               {!debouncedSearchQuery.trim() && filter === 'group' && (
@@ -657,16 +695,33 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
                               </DropdownMenuTrigger>
                               <DropdownMenuContent
                                 align="end"
-                                className="w-44 rounded-2xl"
+                                className="w-full max-w-52 rounded-2xl"
                                 onClick={(e) => e.stopPropagation()}
                               >
+                                {/* Favourite / Unfavourite */}
+                                <DropdownMenuItem
+                                  className="cursor-pointer rounded-xl"
+                                  onClick={() => toggleFavourite(chat.id)}
+                                >
+                                  {favouriteChatIds.includes(chat.id) ? (
+                                    <>
+                                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                                      Remove from Favourites
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Star className="h-4 w-4" />
+                                      Add to Favourites
+                                    </>
+                                  )}
+                                </DropdownMenuItem>
                                 {/* Pin / Unpin */}
                                 {pinnedChatIds.includes(chat.id) ? (
                                   <DropdownMenuItem
                                     className="cursor-pointer rounded-xl"
                                     onClick={() => togglePin(chat.id)}
                                   >
-                                    <PinOff className="h-4 w-4 mr-2" />
+                                    <PinOff className="h-4 w-4" />
                                     Unpin Chat
                                   </DropdownMenuItem>
                                 ) : pinnedChatIds.length < 2 ? (
@@ -674,7 +729,7 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
                                     className="cursor-pointer rounded-xl"
                                     onClick={() => togglePin(chat.id)}
                                   >
-                                    <Pin className="h-4 w-4 mr-2" />
+                                    <Pin className="h-4 w-4" />
                                     Pin Chat
                                   </DropdownMenuItem>
                                 ) : null}
@@ -683,7 +738,7 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
                                     className="cursor-pointer rounded-xl"
                                     onClick={() => onCloseChat?.()}
                                   >
-                                    <X className="h-4 w-4 mr-2" />
+                                    <X className="h-4 w-4" />
                                     Close Chat
                                   </DropdownMenuItem>
                                 )}
@@ -694,7 +749,7 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
                                       className="cursor-pointer rounded-xl"
                                       onClick={() => onUnblockUser?.(chat.otherUserId!)}
                                     >
-                                      <ShieldCheck className="h-4 w-4 mr-2 text-green-500" />
+                                      <ShieldCheck className="h-4 w-4 text-green-500" />
                                       Unblock User
                                     </DropdownMenuItem>
                                   ) : (
@@ -702,7 +757,7 @@ export function ChatList({ onChatSelect, onCreateGroup, onSearchUsers, selectedC
                                       className="cursor-pointer rounded-2xl hover:bg-destructive! hover:text-destructive-foreground!"
                                       onClick={() => onBlockUser?.(chat.otherUserId!)}
                                     >
-                                      <Ban className="h-4 w-4 mr-2" />
+                                      <Ban className="h-4 w-4" />
                                       Block User
                                     </DropdownMenuItem>
                                   )
