@@ -57,11 +57,13 @@ export function ChatDialogs({
                     </DialogHeader>
                     <UserSearch
                         showDirectChatOption={true}
+                        inline={true}
+                        autoFocus={true}
                         onDirectChat={(user) => {
                             onDirectChat(user);
                             setShowUserSearch(false);
                         }}
-                        placeholder="Search users to chat with... eg: Ateendra"
+                        placeholder="Search by name, @username, or email..."
                     />
                 </DialogContent>
             </Dialog>
