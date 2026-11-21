@@ -21,7 +21,7 @@ interface User {
   id: string;
   username: string;
   fullName?: string;
-  email: string;
+  email?: string;
   avatarUrl?: string;
   isOnline?: boolean;
 }
@@ -243,9 +243,6 @@ export function UserSearch({
             </div>
             <p className="text-xs text-muted-foreground truncate">
               @{highlightMatch(user.username, matchQuery)}
-              {user.email && (
-                <span className="opacity-70"> · {highlightMatch(user.email, matchQuery)}</span>
-              )}
             </p>
           </div>
         </div>
@@ -342,7 +339,7 @@ export function UserSearch({
               </div>
               <p className="text-sm font-medium text-foreground">No users found</p>
               <p className="text-xs opacity-75 mt-1">
-                No matches for &ldquo;{query.trim()}&rdquo;. Try a name, username, or email.
+                No matches for &ldquo;{query.trim()}&rdquo;. Try a name or username.
               </p>
             </div>
           ) : query.trim().length >= 2 ? (
@@ -380,7 +377,7 @@ export function UserSearch({
                 </div>
                 <p className="text-sm font-medium text-foreground">Start a new conversation</p>
                 <p className="text-xs opacity-75 mt-1">
-                  Search by display name, @username, or email address
+                  Search by display name or @username
                 </p>
               </div>
             )

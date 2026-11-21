@@ -10,7 +10,7 @@ interface User {
   id: string;
   username: string;
   fullName?: string;
-  email: string;
+  email?: string;
   avatarUrl?: string;
 }
 

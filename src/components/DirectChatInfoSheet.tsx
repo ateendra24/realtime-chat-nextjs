@@ -13,7 +13,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     Calendar,
     AtSign,
-    Mail,
     Ban,
     CheckCircle,
     Image as ImageIcon,
@@ -240,15 +239,6 @@ export function DirectChatInfoSheet({
 
                         {/* Metadata rows */}
                         <div className="rounded-xl border bg-muted/20 p-3 space-y-2.5 text-sm">
-                            {selectedChat.email && (
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs text-muted-foreground flex items-center gap-1.5 shrink-0">
-                                        <Mail className="h-3.5 w-3.5" />
-                                        Email
-                                    </span>
-                                    <span className="text-xs font-medium truncate">{selectedChat.email}</span>
-                                </div>
-                            )}
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs text-muted-foreground flex items-center gap-1.5 shrink-0">
                                     <Calendar className="h-3.5 w-3.5" />

@@ -13,7 +13,7 @@ interface User {
     id: string;
     username: string;
     fullName?: string;
-    email: string;
+    email?: string;
     avatarUrl?: string;
 }
 
@@ -63,7 +63,7 @@ export function ChatDialogs({
                             onDirectChat(user);
                             setShowUserSearch(false);
                         }}
-                        placeholder="Search by name, @username, or email..."
+                        placeholder="Search by name or @username..."
                     />
                 </DialogContent>
             </Dialog>
