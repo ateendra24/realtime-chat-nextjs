@@ -26,7 +26,6 @@ interface ChatRow {
   other_full_name: string | null;
   other_username: string | null;
   other_user_id: string | null;
-  other_email: string | null;
   other_avatar_url: string | null;
   other_is_online: boolean | null;
 }
@@ -149,7 +148,6 @@ export async function GET() {
           u.id as other_user_id,
           u.full_name,
           u.username,
-          u.email,
           u.avatar_url,
           u.is_online
         FROM user_chats uc
@@ -164,7 +162,6 @@ export async function GET() {
         dcp.full_name as other_full_name,
         dcp.username as other_username,
         dcp.other_user_id,
-        dcp.email as other_email,
         dcp.avatar_url as other_avatar_url,
         dcp.is_online as other_is_online
       FROM user_chats uc
@@ -202,7 +199,6 @@ export async function GET() {
       // Add other user ID for direct chats (crucial for blocking etc)
       if (isDirectChat && row.other_user_id) chat.otherUserId = row.other_user_id;
 
-      if (isDirectChat && row.other_email) chat.email = row.other_email;
       if (isDirectChat) chat.isOnline = row.other_is_online || false;
       if (row.last_message_at) chat.lastMessageAt = row.last_message_at;
       if (row.message_count) chat.messageCount = row.message_count;

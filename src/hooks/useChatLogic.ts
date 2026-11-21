@@ -946,7 +946,7 @@ export function useChatLogic() {
         id: string;
         username: string;
         fullName?: string;
-        email: string;
+        email?: string;
         avatarUrl?: string;
     }) => {
         try {

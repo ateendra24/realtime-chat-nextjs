@@ -47,12 +47,11 @@ export async function GET(
 
         const otherUser = otherParticipant.user;
 
-        // Return user profile information
+        // Return user profile information (omit email for privacy)
         return NextResponse.json({
             id: otherUser.id,
             username: otherUser.username,
             fullName: otherUser.fullName,
-            email: otherUser.email,
             avatarUrl: otherUser.avatarUrl,
             isOnline: otherUser.isOnline,
             createdAt: otherUser.createdAt,

@@ -27,7 +27,6 @@ export async function GET(request: NextRequest) {
         id: users.id,
         username: users.username,
         fullName: users.fullName,
-        email: users.email,
         avatarUrl: users.avatarUrl,
         isOnline: users.isOnline,
       })
@@ -37,8 +36,7 @@ export async function GET(request: NextRequest) {
           ne(users.id, userId),
           sql`(
             LOWER(${users.username}) LIKE ${searchPattern} OR
-            LOWER(${users.fullName}) LIKE ${searchPattern} OR
-            LOWER(${users.email}) LIKE ${searchPattern}
+            LOWER(${users.fullName}) LIKE ${searchPattern}
           )`
         )
       )
