@@ -120,15 +120,15 @@ export function ImageMessage({ attachment, content, className = "" }: ImageMessa
 
             {/* Full-screen dialog */}
             <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
-                <DialogContent className="max-w-4xl max-h-[90vh] p-0">
+                <DialogContent className="sm:max-w-5xl w-[95vw] max-h-[92vh] p-0 overflow-hidden">
                     <VisuallyHidden>
                         <DialogTitle>Image Viewer - {attachment.fileName}</DialogTitle>
                     </VisuallyHidden>
-                    <div className="relative">
+                    <div className="relative bg-black/90 flex items-center justify-center">
                         <img
                             src={`/api/images/${attachment.id}`}
                             alt={attachment.fileName}
-                            className="w-full h-auto max-h-[80vh] object-contain"
+                            className="w-full h-auto max-h-[84vh] object-contain"
                         />
 
                         {/* Download button */}

@@ -478,7 +478,7 @@ export function DirectChatInfoSheet({
 
             {/* Full-screen Lightbox for Shared Media */}
             <Dialog open={!!previewMedia} onOpenChange={(open) => !open && setPreviewMedia(null)}>
-                <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
+                <DialogContent className="sm:max-w-5xl w-[95vw] max-h-[92vh] p-0 overflow-hidden">
                     <VisuallyHidden>
                         <DialogTitle>Image Viewer - {previewMedia?.fileName}</DialogTitle>
                     </VisuallyHidden>
@@ -488,7 +488,7 @@ export function DirectChatInfoSheet({
                                 <img
                                     src={`/api/images/${previewMedia.id}`}
                                     alt={previewMedia.fileName}
-                                    className="w-full h-auto max-h-[80vh] object-contain"
+                                    className="w-full h-auto max-h-[84vh] object-contain"
                                 />
                                 <Button
                                     variant="secondary"
